@@ -42,10 +42,8 @@ where
     K: Hash + Eq,
     H: BuildHasher,
 {
-    let v1 = map.remove(&k1).unwrap();
-    let v2 = map.remove(&k2).unwrap();
-    map.insert(k2, v1);
-    map.insert(k1, v2);
+    let [v1, v2] = map.get_disjoint_mut([&k1, &k2]);
+    std::mem::swap(v1.unwrap(), v2.unwrap());
 }
 
 fn main() {
