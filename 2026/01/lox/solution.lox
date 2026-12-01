@@ -1,0 +1,115 @@
+class Tree {
+    init() {
+        this.value = nil;
+        this.id_product = 1;
+        this.count = 0;
+        this.left = nil;
+        this.right = nil;
+    }
+
+    insert(value, id) {
+        if (this.value == nil or this.value == value) {
+            this.value = value;
+            this.count = this.count + 1;
+            if (id) this.id_product = this.id_product * id;
+        }
+        else if (value < this.value) {
+            if (this.left == nil) this.left = Tree();
+            this.left.insert(value, id);
+        }
+        else {
+            if (this.right == nil) this.right = Tree();
+            this.right.insert(value, id);
+        }
+    }
+
+    invert() {
+        var left = this.left;
+        this.left = this.right;
+        this.right = left;
+        if (this.left != nil) this.left.invert();
+        if (this.right != nil) this.right.invert();
+    }
+
+    for_each(f) {
+        if (this.left != nil) this.left.for_each(f);
+        if (this.value != nil) f(this);
+        if (this.right != nil) this.right.for_each(f);
+    }
+}
+
+fun get_newline(string) {
+    for (var chars = split(string, ""); chars.split != nil; split(chars)) {
+        var c = chars.split;
+        if (
+            c != "0"
+            and c != "1"
+            and c != "2"
+            and c != "3"
+            and c != "4"
+            and c != "5"
+            and c != "6"
+            and c != "7"
+            and c != "8"
+            and c != "9"
+        ) {
+            return c;
+        }
+    }
+    return nil;
+}
+
+fun parse_int(s) {
+    var result = 0;
+    for (var chars = split(s, ""); chars.split != nil; split(chars)) {
+        var c = chars.split;
+        var digit = 0;
+        if (c == "1") digit = 1;
+        else if (c == "2") digit = 2;
+        else if (c == "3") digit = 3;
+        else if (c == "4") digit = 4;
+        else if (c == "5") digit = 5;
+        else if (c == "6") digit = 6;
+        else if (c == "7") digit = 7;
+        else if (c == "8") digit = 8;
+        else if (c == "9") digit = 9;
+        result = result * 10 + digit;
+    }
+    return result;
+}
+
+fun multiply_first_n_ids(tree, n) {
+    var id_product = 1;
+    var count = 0;
+    fun f(tree) {
+        if (count < n) {
+            id_product = id_product * tree.id_product;
+            count = count + tree.count;
+        }
+    }
+    tree.for_each(f);
+    return id_product;
+}
+
+fun main() {
+    var input = read_file("input");
+    var nl = get_newline(input);
+    var ids = Tree();
+    for (var lines = split(input, nl); lines.split != nil; split(lines)) {
+        ids.insert(parse_int(lines.split), nil);
+    }
+
+    var counts = Tree();
+    fun insert(tree) {
+        counts.insert(tree.count, tree.value);
+    }
+    ids.for_each(insert);
+
+    var part_2 = multiply_first_n_ids(counts, 3);
+    counts.invert();
+    var part_1 = multiply_first_n_ids(counts, 3);
+    print part_1;
+    print part_2;
+}
+
+main();
