@@ -1,0 +1,139 @@
+var UNIQUE_WAYPOINT_COUNT = 6;
+
+class Tree {
+    init() {
+        this.key = nil;
+        this.value = nil;
+        this.count = 0;
+        this.left = nil;
+        this.right = nil;
+    }
+
+    insert(key, value) {
+        if (this.key == nil or this.key == key) {
+            this.key = key;
+            this.count = this.count + 1;
+            this.value = value;
+        }
+        else if (key < this.key) {
+            if (this.left == nil) this.left = Tree();
+            this.left.insert(key, value);
+        }
+        else {
+            if (this.right == nil) this.right = Tree();
+            this.right.insert(key, value);
+        }
+    }
+
+    for_each(f) {
+        if (this.left != nil) this.left.for_each(f);
+        if (this.key != nil) f(this);
+        if (this.right != nil) this.right.for_each(f);
+    }
+}
+
+fun as_number(c) {
+    if (c == "r") return 0;
+    if (c == "o") return 1;
+    if (c == "y") return 2;
+    if (c == "g") return 3;
+    if (c == "b") return 4;
+    if (c == "v") return 5;
+}
+
+fun part_1(program) {
+    var position = 0;
+    var position_mod_count = 0;
+    for (var chars = split(program, ""); chars.split != nil; split(chars)) {
+        var number = as_number(chars.split);
+        if (number != nil) {
+            var step = number - position_mod_count;
+            if (step <= 0) {
+                step = step + UNIQUE_WAYPOINT_COUNT;
+            }
+            position = position + step;
+            position_mod_count = position_mod_count + step;
+            if (position_mod_count >= UNIQUE_WAYPOINT_COUNT) {
+                position_mod_count = position_mod_count - UNIQUE_WAYPOINT_COUNT;
+            }
+        }
+    }
+    return position;
+}
+
+fun without(str, c) {
+    var s = split(str, c);
+    var l = s.split;
+    split(s);
+    var r = s.split;
+    if (r == nil) {
+        return l;
+    }
+    else {
+        return l + r;
+    }
+}
+
+fun compute_permutations(s) {
+    var permutations = Tree();
+    var i = 0;
+    fun go(current, rest) {
+        for (var chars = split(rest, ""); chars.split != nil; split(chars)) {
+            var c = chars.split;
+            var new_current = current + c;
+            var without_c = without(rest, c);
+            permutations.insert(i, new_current + without_c);
+            i = i + 1;
+            if (without_c != "") {
+                go(new_current, without_c);
+            }
+        }
+    }
+    go("", s);
+    return permutations;
+}
+
+fun part_2(program) {
+    var instruction_counts = Tree();
+    for (var chars = split(program, ""); chars.split != nil; split(chars)) {
+        var number = as_number(chars.split);
+        if (number != nil) {
+            instruction_counts.insert(number, chars.split);
+        }
+    }
+
+    var all_instrs = "";
+    fun collect_instrs(tree) {
+        all_instrs = all_instrs + tree.value;
+    }
+    instruction_counts.for_each(collect_instrs);
+
+    var permutations = compute_permutations(all_instrs);
+
+    var program_len = 0;
+    var used_waypoint_count = 0;
+    fun count(tree) {
+        program_len = program_len + tree.count;
+        used_waypoint_count = used_waypoint_count + 1;
+    }
+    instruction_counts.for_each(count);
+
+    var best = 0;
+    fun find_best(tree) {
+        var score = part_1(tree.value);
+        if (score > best) {
+            best = score;
+        }
+    }
+    permutations.for_each(find_best);
+
+    return UNIQUE_WAYPOINT_COUNT * (program_len - used_waypoint_count) + best;
+}
+
+fun main() {
+    var input = read_file("input");
+    print part_1(input);
+    print part_2(input);
+}
+
+main();
