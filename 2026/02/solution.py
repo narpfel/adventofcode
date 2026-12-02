@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-from collections import Counter
 from itertools import permutations
 
 WAYPOINTS = {waypoint: index for index, waypoint in enumerate("roygbv")}
@@ -21,9 +20,10 @@ def part_1(program):
 
 
 def part_2(program):
-    return max(
-        part_1("".join(count * waypoint for count, waypoint in permutation))
-        for permutation in permutations(Counter(program).items())
+    distinct = set(program)
+    return COUNT * (len(program) - len(distinct)) + max(
+        part_1(permutation)
+        for permutation in permutations(distinct)
     )
 
 
