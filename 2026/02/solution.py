@@ -3,7 +3,8 @@
 from collections import Counter
 from itertools import permutations
 
-WAYPOINTS = "roygbv"
+WAYPOINTS = {waypoint: index for index, waypoint in enumerate("roygbv")}
+COUNT = len(WAYPOINTS)
 
 
 def read_input(filename):
@@ -14,7 +15,8 @@ def read_input(filename):
 def part_1(program):
     position = 0
     for next_waypoint in program:
-        position += (WAYPOINTS * 2)[position % len(WAYPOINTS) + 1:].index(next_waypoint) + 1
+        step = (WAYPOINTS[next_waypoint] - position % COUNT) % COUNT
+        position += COUNT if step == 0 else step
     return position
 
 
