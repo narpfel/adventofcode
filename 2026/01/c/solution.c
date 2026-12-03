@@ -14,7 +14,7 @@
 
 #define IF(cond, ...) ((cond) and ((__VA_ARGS__) __VA_OPT__(,) 0))
 
-typedef unsigned long u64;
+unsigned long typedef u64;
 
 struct Tree {
     u64 value;
