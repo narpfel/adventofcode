@@ -1,0 +1,137 @@
+class Tree {
+    init() {
+        this.key = nil;
+        this.x = nil;
+        this.y = nil;
+        this.left = nil;
+        this.right = nil;
+    }
+
+    insert(x, y) {
+        var key = x * 1024 + y;
+        if (this.key == nil or this.key == key) {
+            this.key = key;
+            this.x = x;
+            this.y = y;
+        }
+        else if (key < this.key) {
+            if (this.left == nil) this.left = Tree();
+            this.left.insert(x, y);
+        }
+        else {
+            if (this.right == nil) this.right = Tree();
+            this.right.insert(x, y);
+        }
+    }
+
+    contains(x, y) {
+        var key = x * 1024 + y;
+        if (this.key == nil) {
+            return false;
+        }
+        else if (this.key == key) {
+            return true;
+        }
+        else if (key < this.key) {
+            return this.left != nil and this.left.contains(x, y);
+        }
+        else {
+            return this.right != nil and this.right.contains(x, y);
+        }
+    }
+
+    for_each(f) {
+        if (this.left != nil) this.left.for_each(f);
+        if (this.key != nil) f(this);
+        if (this.right != nil) this.right.for_each(f);
+    }
+}
+
+fun get_newline(string) {
+    for (var chars = split(string, ""); chars.split != nil; split(chars)) {
+        var c = chars.split;
+        if (c != "." and c != "#") {
+            return c;
+        }
+    }
+    return nil;
+}
+
+fun read_input(filename) {
+    var input = read_file(filename);
+    var nl = get_newline(input);
+    var trees = Tree();
+    var y = 0;
+    for (var lines = split(input, nl); lines.split != nil; split(lines)) {
+        var x = 0;
+        for (var chars = split(lines.split, ""); chars.split != nil; split(chars)) {
+            var c = chars.split;
+            if (c == "#") {
+                trees.insert(x, y);
+            }
+            x = x + 1;
+        }
+        y = y + 1;
+    }
+    return trees;
+}
+
+fun count_nonrotated_squares(trees) {
+    var result = 0;
+    fun outer(t1) {
+        var x = t1.x;
+        var y = t1.y;
+        fun inner(t2) {
+            var X = t2.x;
+            var Y = t2.y;
+            if (
+                x < X
+                and y < Y
+                and X - x == Y - y
+                and trees.contains(x, Y)
+                and trees.contains(X, y)
+            ) {
+                result = result + 1;
+            }
+        }
+        trees.for_each(inner);
+    }
+    trees.for_each(outer);
+    return result;
+}
+
+fun count_rotated_squares(trees) {
+    var result = 0;
+    fun outer(t1) {
+        var x = t1.x;
+        var y = t1.y;
+        fun inner(t2) {
+            var X = t2.x;
+            var Y = t2.y;
+            var dx = X - x;
+            var dy = Y - y;
+            if (
+                x < X
+                and y < Y
+                and trees.contains(X - dy, Y + dx)
+                and trees.contains(x - dy, y + dx)
+            ) {
+                result = result + 1;
+            }
+        }
+        trees.for_each(inner);
+    }
+    trees.for_each(outer);
+    return result;
+}
+
+fun main() {
+    var trees = read_input("input");
+
+    var part_1 = count_nonrotated_squares(trees);
+    print part_1;
+    var part_2 = part_1 + count_rotated_squares(trees);
+    print part_2;
+}
+
+main();
