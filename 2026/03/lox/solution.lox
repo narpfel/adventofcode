@@ -76,7 +76,7 @@ fun read_input(filename) {
     return trees;
 }
 
-fun count_nonrotated_squares(trees) {
+fun count_squares(trees, is_square) {
     var result = 0;
     fun outer(t1) {
         var x = t1.x;
@@ -84,13 +84,7 @@ fun count_nonrotated_squares(trees) {
         fun inner(t2) {
             var X = t2.x;
             var Y = t2.y;
-            if (
-                x < X
-                and y < Y
-                and X - x == Y - y
-                and trees.contains(x, Y)
-                and trees.contains(X, y)
-            ) {
+            if (x < X and y < Y and is_square(trees, x, y, X, Y)) {
                 result = result + 1;
             }
         }
@@ -100,37 +94,21 @@ fun count_nonrotated_squares(trees) {
     return result;
 }
 
-fun count_rotated_squares(trees) {
-    var result = 0;
-    fun outer(t1) {
-        var x = t1.x;
-        var y = t1.y;
-        fun inner(t2) {
-            var X = t2.x;
-            var Y = t2.y;
-            var dx = X - x;
-            var dy = Y - y;
-            if (
-                x < X
-                and y < Y
-                and trees.contains(X - dy, Y + dx)
-                and trees.contains(x - dy, y + dx)
-            ) {
-                result = result + 1;
-            }
-        }
-        trees.for_each(inner);
-    }
-    trees.for_each(outer);
-    return result;
+fun nonrotated(trees, x, y, X, Y) {
+    return X - x == Y - y and trees.contains(x, Y) and trees.contains(X, y);
+}
+
+fun rotated(trees, x, y, X, Y) {
+    var dx = X - x;
+    var dy = Y - y;
+    return trees.contains(X - dy, Y + dx) and trees.contains(x - dy, y + dx);
 }
 
 fun main() {
     var trees = read_input("input");
-
-    var part_1 = count_nonrotated_squares(trees);
+    var part_1 = count_squares(trees, nonrotated);
     print part_1;
-    var part_2 = part_1 + count_rotated_squares(trees);
+    var part_2 = part_1 + count_squares(trees, rotated);
     print part_2;
 }
 
