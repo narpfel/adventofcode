@@ -2,9 +2,12 @@
 
 from heapq import heappop
 from heapq import heappush
+from itertools import batched
+from itertools import chain
 from itertools import cycle
 
 EXPECTED_PART_1 = 16
+EXPECTED_PART_2 = 16
 
 COLOURS = "roygbv"
 
@@ -35,14 +38,34 @@ def part_1(barcodes):
     return sum(len(find_possible_instrs(barcode)) for barcode in barcodes)
 
 
+def lengthen(s, length):
+    return chain(s, "?" * (length - len(s)))
+
+
+def part_2(barcodes):
+    barcode = "".join(barcodes)
+    for chunk_len in range(1, len(barcode)):
+        if all(
+            all(map(is_equal, barcode, cycle(lengthen(chunk, chunk_len))))
+            for chunk in batched(barcode, chunk_len)
+        ):
+            return chunk_len
+
+
 def test_part_1():
     puzzle_input = read_input("input_test")
     assert part_1(puzzle_input) == EXPECTED_PART_1
 
 
+def test_part_2():
+    puzzle_input = read_input("input_test_2")
+    assert part_2(puzzle_input) == EXPECTED_PART_2
+
+
 def main():
     barcodes = read_input("input")
     print(part_1(barcodes))
+    print(part_2(barcodes))
 
 
 if __name__ == "__main__":
