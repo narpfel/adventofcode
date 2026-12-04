@@ -44,7 +44,7 @@ def lengthen(s, length):
 
 def part_2(barcodes):
     barcode = "".join(barcodes)
-    for chunk_len in range(1, len(barcode)):
+    for chunk_len in range(1, len(barcode) + 1):
         if all(
             all(map(is_equal, barcode, cycle(lengthen(chunk, chunk_len))))
             for chunk in batched(barcode, chunk_len)
