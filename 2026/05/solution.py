@@ -46,16 +46,16 @@ def part_1(buttons):
 
 def part_2(buttons):
     values = set()
-    q = [0]
-    while q:
-        display = q.pop()
+    todo = [0]
+    while todo:
+        display = todo.pop()
         if display in values:
             continue
         values.add(display)
         for button in buttons:
             new_display = button(display)
             if new_display < 10_000:
-                q.append(new_display)
+                todo.append(new_display)
     return sum(values)
 
 
