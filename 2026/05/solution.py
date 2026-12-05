@@ -3,6 +3,7 @@
 from itertools import product
 
 EXPECTED_PART_1 = 4268
+EXPECTED_PART_2 = 35332647
 
 
 def parse_button(button):
@@ -43,14 +44,35 @@ def part_1(buttons):
     return sum(values)
 
 
+def part_2(buttons):
+    values = set()
+    q = [0]
+    while q:
+        display = q.pop()
+        if display in values:
+            continue
+        values.add(display)
+        for button in buttons:
+            new_display = button(display)
+            if new_display < 10_000:
+                q.append(new_display)
+    return sum(values)
+
+
 def test_part_1():
     puzzle_input = read_input("input_test")
     assert part_1(puzzle_input) == EXPECTED_PART_1
 
 
+def test_part_2():
+    puzzle_input = read_input("input_test")
+    assert part_2(puzzle_input) == EXPECTED_PART_2
+
+
 def main():
     buttons = read_input("input")
     print(part_1(buttons))
+    print(part_2(buttons))
 
 
 if __name__ == "__main__":
