@@ -55,9 +55,10 @@ def part_2(grid, *, anchors={1: (47, 30), 2: (29, 59), 3: (56, 35)}, target=2026
     def part_2_impl(*, top_left, flip):
         bottom_right = max(corners, key=distance_to_corner[top_left].get)
         top_right, bottom_left = sorted(set(corners) - {top_left, bottom_right}, reverse=flip)
+        other_corner_by_direction = {"x": bottom_left, "y": top_right}
 
         def compute_delta(direction, from_, to):
-            other_corner = bottom_left if direction == "x" else top_right
+            other_corner = other_corner_by_direction[direction]
             return (
                 (distance_to_corner[top_left][to] + distance_to_corner[other_corner][to])
                 - (distance_to_corner[top_left][from_] + distance_to_corner[other_corner][from_])
