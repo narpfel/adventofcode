@@ -79,12 +79,12 @@ def part_2(grid, *, anchors={1: (47, 30), 2: (29, 59), 3: (56, 35)}, target=2026
             (base[0] - positions[light][0], base[1] - positions[light][1])
             for light, base in anchors.items()
         }
-        if len(displacements) == 1:
-            tx, ty = positions[target]
-            dx, dy = next(iter(displacements))
-            return f"{tx + dx},{ty + dy}"
-        else:
-            return None
+        match list(displacements):
+            case [(dx, dy)]:
+                tx, ty = positions[target]
+                return f"{tx + dx},{ty + dy}"
+            case _:
+                return None
 
     for top_left, flip in product(corners, [True, False]):
         point = part_2_impl(top_left=top_left, flip=flip)
