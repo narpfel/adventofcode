@@ -10,29 +10,9 @@ from sympy.solvers.solveset import linsolve
 
 EXPECTED_PART_1 = "10185,13797"
 
-
-class At(namedtuple("At", "point, x, y")):
-    def __str__(self):
-        return f"{self.point} is at {self.x},{self.y}"
-
-    def __repr__(self):
-        return repr(str(self))
-
-
-class OffsetFrom(namedtuple("OffsetFrom", "point, ref, dx, dy")):
-    def __str__(self):
-        return f"{self.point} is {self.dx},{self.dy} from {self.ref}"
-
-    def __repr__(self):
-        return repr(str(self))
-
-
-class Between(namedtuple("Between", "point, p1, p2")):
-    def __str__(self):
-        return f"{self.point} is between {self.p1} and {self.p2}"
-
-    def __repr__(self):
-        return repr(str(self))
+At = namedtuple("At", "point, x, y")
+OffsetFrom = namedtuple("OffsetFrom", "point, ref, dx, dy")
+Between = namedtuple("Between", "point, p1, p2")
 
 
 def read_input(filename):
