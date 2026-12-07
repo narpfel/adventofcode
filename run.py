@@ -399,7 +399,7 @@ def submit_solution(year, day, part, solution):
         data=data.encode(),
         headers=read_cookies(),
     )
-    print(f"submitting {year}/{day} part {part} with {solution!r}")
+    print(f"submitting {year}/{day:02} part {part} with {solution!r}")
     response = urlopen(request)
     return response.read().decode()
 
