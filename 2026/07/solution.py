@@ -105,8 +105,8 @@ def part_2(instructions):
     ]
     offsets = [[offsets[i] if i < len(offsets) else 0] for i in range(size)]
 
-    coeffs = sympy.Matrix(coeffs)
-    offsets = sympy.Matrix(offsets)
+    coeffs = sympy.SparseMatrix(coeffs)
+    offsets = sympy.SparseMatrix(offsets)
 
     solution, = linsolve((coeffs, offsets), *map(sympy.symbols, indices))
     x, y = index("X")
