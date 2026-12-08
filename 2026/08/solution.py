@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+import math
+
 EXPECTED_PART_1 = "dceacbed"
 EXPECTED_PART_2 = "edebcaac"
 
@@ -27,12 +29,9 @@ def part_1(parameters):
 
 
 def find_last_range(seed, start, password_len):
-    n = 0
-    length = len(seed)
-    while length < start + password_len:
-        n += 1
-        length += n
-    return length - n, range(n - 1, n + n)
+    n = int(math.ceil(-1/2 + math.sqrt(1/4 + 2 * (start + password_len))))
+    length = len(seed) + n * (n - 1) // 2
+    return length, range(n - 1, n + n)
 
 
 def part_2(parameters):
