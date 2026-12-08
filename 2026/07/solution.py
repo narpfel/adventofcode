@@ -98,12 +98,7 @@ def part_2(instructions):
                 case _:
                     assert False, "unreachable"
 
-    size = len(indices)
-    coeffs = [
-        [(coeffs[y] if y < len(coeffs) else {}).get(x, 0) for x in range(size)]
-        for y in range(size)
-    ]
-    offsets = [[offsets[i] if i < len(offsets) else 0] for i in range(size)]
+    coeffs = [[line.get(x, 0) for x in range(len(indices))] for line in coeffs]
 
     coeffs = sympy.SparseMatrix(coeffs)
     offsets = sympy.SparseMatrix(offsets)
