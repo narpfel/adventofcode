@@ -93,68 +93,6 @@ def inverted(program):
         yield instr.invert()
 
 
-def merge(xs, ys):
-    i = 0
-    j = 0
-    merged = []
-    while i in range(len(xs)) and j in range(len(ys)):
-        xlo, xhi = xs[i], xs[i + 1]
-        ylo, yhi = ys[j], ys[j + 1]
-        xrange = range(xlo, xhi + 1)
-        yrange = range(ylo, yhi + 1)
-        if xhi < ylo:
-            # disjoint x < y
-            merged.append(xlo)
-            merged.append(xhi)
-            i += 2
-        elif yhi < xlo:
-            # disjoint y < x
-            merged.append(ylo)
-            merged.append(yhi)
-            j += 2
-        elif xlo in yrange and xhi in yrange:
-            # x contained in y
-            merged.append(ylo)
-            merged.append(yhi)
-            i += 2
-            j += 2
-            assert False, "there are no overlapping ranges for this specific input"
-        elif ylo in xrange and yhi in xrange:
-            # y contained in x
-            merged.append(xlo)
-            merged.append(xhi)
-            i += 2
-            j += 2
-            assert False, "there are no overlapping ranges for this specific input"
-        elif xhi in yrange:
-            # end of x in y
-            merged.append(xlo)
-            merged.append(yhi)
-            i += 2
-            j += 2
-            assert False, "there are no overlapping ranges for this specific input"
-        elif xlo in yrange:
-            # start of x in y
-            assert yhi in range(xlo, xhi + 1), "equivalently: end of y in x"
-            merged.append(ylo)
-            merged.append(xhi)
-            i += 2
-            j += 2
-            assert False, "there are no overlapping ranges for this specific input"
-        else:
-            print(xlo, xhi)
-            print(ylo, yhi)
-            assert False, "unreachable"
-
-    for i in range(i, len(xs)):
-        merged.append(xs[i])
-
-    for j in range(j, len(ys)):
-        merged.append(ys[j])
-
-    return merged
-
-
 def minmax(x, y):
     return min(x, y), max(x, y)
 
@@ -170,8 +108,7 @@ def part_2(program):
             case Cond(lhs=Acc(), op=op, rhs=Imm(value=rhs)) as cond:
                 instr = instr._replace(cond=Always())
                 inverted_cond = cond.invert()
-                transformed = []
-                originals = []
+                new_ranges = []
 
                 ranges = iter(ranges)
                 for lo, hi in zip(ranges, ranges, strict=True):
@@ -189,15 +126,14 @@ def part_2(program):
                             hi = rhs
 
                     if cond.eval(transformed_lo):
-                        transformed.append(transformed_lo)
-                        transformed.append(transformed_hi)
+                        new_ranges.append(transformed_lo)
+                        new_ranges.append(transformed_hi)
                     if inverted_cond.eval(lo):
-                        originals.append(lo)
-                        originals.append(hi)
+                        new_ranges.append(lo)
+                        new_ranges.append(hi)
 
-                transformed.sort()
-                originals.sort()
-                ranges = list(sparse.compactify(merge(transformed, originals)))
+                new_ranges.sort()
+                ranges = list(sparse.compactify(new_ranges))
             case _:
                 assert False, "unreachable"
 
